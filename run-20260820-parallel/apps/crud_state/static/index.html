@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexusCRM Portal</title>
+    <link rel="stylesheet" href="/styles.css?v=20260819c" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <h1>NexusCRM</h1>
+          <p>จัดการความสัมพันธ์ลูกค้าแบบเรียลไทม์</p>
+        </div>
+
+        <nav class="menu-block">
+          <p class="menu-title">Main Menu</p>
+          <button class="menu-item active" data-page="dashboard" type="button">Dashboard</button>
+          <button class="menu-item" data-page="customers" type="button">Customers</button>
+          <button class="menu-item" data-page="contact-log" type="button">Contact Log</button>
+          <button class="menu-item" data-page="reminders" type="button">Reminders</button>
+        </nav>
+
+        <button id="newCustomerBtn" class="new-customer-button" type="button" onclick="window.crmActions?.openCreateCustomerFlow()">+ New Customer</button>
+
+        <section class="search-panel">
+          <label class="search-label" for="searchInput">ค้นหาลูกค้า</label>
+          <input id="searchInput" class="search-input" type="search" placeholder="ชื่อ บริษัท อีเมล หรือเบอร์โทร" />
+          <div id="customerList" class="customer-list"></div>
+        </section>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="top-search-wrap">
+            <input id="quickSearch" class="quick-search" type="search" placeholder="Quick search... (Press '/')" />
+          </div>
+          <div class="topbar-meta">
+            <span id="buildVersion" class="live-badge build-badge">Build 20260819c</span>
+            <span id="serverTime" class="live-badge">อัปเดตล่าสุด</span>
+            <div class="notification-bell">
+              <span>การแจ้งเตือน</span>
+              <strong id="notificationCount">0</strong>
+            </div>
+          </div>
+        </header>
+
+        <section id="page-dashboard" class="page-section">
+          <section class="page-intro">
+            <div>
+              <h2>Dashboard</h2>
+              <p>ภาพรวมความสัมพันธ์ลูกค้า งานสำคัญ และประวัติการติดต่อล่าสุดในหน้าเดียว</p>
+            </div>
+            <div class="intro-pills">
+              <button class="ghost-button page-refresh-button" data-refresh-scope="all" type="button">Refresh</button>
+              <span class="pill">บันทึกลงฐานข้อมูลอัตโนมัติ</span>
+            </div>
+          </section>
+
+          <section class="stats-grid">
+            <article class="summary-card blue">
+              <span class="card-kicker">Total Customers</span>
+              <strong id="totalCustomers">0</strong>
+            </article>
+            <article class="summary-card green">
+              <span class="card-kicker">Active</span>
+              <strong id="activeCustomers">0</strong>
+            </article>
+            <article class="summary-card amber">
+              <span class="card-kicker">Prospects</span>
+              <strong id="prospectsCount">0</strong>
+            </article>
+            <article class="summary-card red">
+              <span class="card-kicker">Overdue Tasks</span>
+              <strong id="overdueTasks">0</strong>
+            </article>
+          </section>
+
+          <section id="alerts" class="alert-strip"></section>
+
+          <section class="dashboard-grid">
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Recent Contact Activity</h3>
+                  <p>การโต้ตอบล่าสุดกับลูกค้า</p>
+                </div>
+                <div class="mini-summary">
+                  <span>24 ชม.</span>
+                  <strong id="interactionLast24h">0</strong>
+                </div>
+              </div>
+              <div id="recentInteractions" class="activity-list"></div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Upcoming Reminders</h3>
+                  <p>งานที่ใกล้ถึงกำหนดและงานค้าง</p>
+                </div>
+                <div class="mini-summary danger">
+                  <span>ค้าง</span>
+                  <strong id="notificationCountInline">0</strong>
+                </div>
+              </div>
+              <div id="upcomingReminders" class="reminder-list"></div>
+            </article>
+          </section>
+
+          <section class="dashboard-grid lower-grid">
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Customer Overview</h3>
+                  <p>สรุปตามกลุ่มลูกค้าและสถานะปัจจุบัน</p>
+                </div>
+              </div>
+              <div class="overview-grid">
+                <div>
+                  <h4>กลุ่มลูกค้า</h4>
+                  <div id="segmentReport" class="report-list"></div>
+                </div>
+                <div>
+                  <h4>สถานะลูกค้า</h4>
+                  <div id="statusReport" class="report-list"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Contact Summary</h3>
+                  <p>มุมมองสั้นสำหรับติดตามงานบริการและเซลส์</p>
+                </div>
+              </div>
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <span>ติดต่อล่าสุด 7 วัน</span>
+                  <strong id="interactionLast7Days">0</strong>
+                </div>
+                <div class="metric-card">
+                  <span>ลูกค้าที่ต้องติดตามใน 24 ชม.</span>
+                  <strong id="followUpSoon">0</strong>
+                </div>
+                <div class="metric-card">
+                  <span>งานรอดำเนินการ</span>
+                  <strong id="pendingTasks">0</strong>
+                </div>
+                <div class="metric-card">
+                  <span>งานที่ปิดแล้ว</span>
+                  <strong id="completedTasks">0</strong>
+                </div>
+              </div>
+            </article>
+          </section>
+        </section>
+
+        <section id="page-customers" class="page-section hidden">
+          <section id="customersListView">
+            <section class="page-intro">
+              <div>
+                <h2>Customers</h2>
+                <p>Manage and track all your client relationships.</p>
+              </div>
+              <div class="page-actions">
+                <button class="ghost-button page-refresh-button" data-refresh-scope="all" type="button">Refresh</button>
+                <button id="addCustomerPageBtn" class="primary-button add-customer-page-button" type="button" onclick="window.crmActions?.openCreateCustomerFlow()">+ Add Customer</button>
+              </div>
+            </section>
+
+            <section class="panel-card customer-table-panel">
+              <div class="customer-table-toolbar">
+                <div class="table-search-wrap">
+                  <input
+                    id="customerTableSearch"
+                    class="table-search-input"
+                    type="search"
+                    placeholder="Search by name, email, or company..."
+                  />
+                </div>
+                <label class="status-filter-wrap">
+                  <select id="customerStatusFilter" class="status-filter-select">
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="prospect">Prospect</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="churned">Churned</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="customer-table-wrap">
+                <table class="customer-table">
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>Contact</th>
+                      <th>Company</th>
+                      <th>Status</th>
+                      <th>Last Contact</th>
+                    </tr>
+                  </thead>
+                  <tbody id="customerTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <section id="page-customer-detail" class="page-section hidden">
+          <section id="customerDetailView">
+            <div>
+              <div class="detail-header">
+                <div class="detail-header-main">
+                  <button id="customerDetailBackBtn" class="icon-button" type="button" onclick="window.crmActions?.closeCustomerDetail()">&#8592;</button>
+                  <div class="detail-title-block">
+                    <div class="detail-title-row">
+                      <h2 id="detailCustomerName">-</h2>
+                      <span id="detailCustomerStatusBadge" class="status-pill prospect">Prospect</span>
+                    </div>
+                    <p id="detailCustomerCompany">-</p>
+                  </div>
+                </div>
+                <div class="detail-actions">
+                  <button class="ghost-button detail-action-button page-refresh-button" data-refresh-scope="all" type="button">Refresh</button>
+                  <button id="customerEditBtn" class="ghost-button detail-action-button" type="button" onclick="window.crmActions?.toggleProfileEdit()">Edit</button>
+                  <button id="customerDeleteBtn" class="danger-button detail-action-button" type="button" onclick="window.crmActions?.deleteSelectedCustomer()">Delete</button>
+                </div>
+              </div>
+
+              <div class="detail-tabs">
+                <button class="detail-tab active" data-customer-tab="profile" type="button">
+                  <span>Profile</span>
+                </button>
+                <button class="detail-tab" data-customer-tab="contact-history" type="button">
+                  <span>Contact History</span>
+                  <span id="detailInteractionCount" class="detail-tab-count">0</span>
+                </button>
+                <button class="detail-tab" data-customer-tab="reminders" type="button">
+                  <span>Reminders</span>
+                  <span id="detailReminderCount" class="detail-tab-count">0</span>
+                </button>
+              </div>
+            </div>
+            <div id="customerTabProfile" class="customer-tab-panel">
+              <article class="panel-card">
+                <div class="panel-head">
+                  <div>
+                    <h3>Customer Details</h3>
+                    <p>Core information and notes.</p>
+                  </div>
+                </div>
+                <div class="profile-grid">
+                  <div class="profile-fields">
+                    <div class="profile-field">
+                      <span>Email</span>
+                      <strong id="profileEmail">-</strong>
+                    </div>
+                    <div class="profile-field">
+                      <span>Phone</span>
+                      <strong id="profilePhone">-</strong>
+                    </div>
+                    <div class="profile-field">
+                      <span>Company</span>
+                      <strong id="profileCompany">-</strong>
+                    </div>
+                    <div class="profile-field">
+                      <span>Segment</span>
+                      <strong id="profileSegment">-</strong>
+                    </div>
+                  </div>
+                  <div class="profile-notes">
+                    <span>Notes</span>
+                    <div id="profileNotes" class="profile-note-box">-</div>
+                  </div>
+                </div>
+              </article>
+
+              <article id="customerEditPanel" class="panel-card hidden">
+                <div class="panel-head">
+                  <div>
+                    <h3>Edit Customer</h3>
+                    <p>อัปเดตข้อมูลลูกค้ารายนี้</p>
+                  </div>
+                </div>
+                <form id="customerForm" class="form-grid">
+                  <input type="hidden" id="customerId" />
+                  <label>
+                    ชื่อลูกค้า
+                    <input id="name" name="name" required />
+                  </label>
+                  <label>
+                    บริษัท
+                    <input id="company" name="company" required />
+                  </label>
+                  <label>
+                    อีเมล
+                    <input id="email" name="email" type="email" required />
+                  </label>
+                  <label>
+                    เบอร์โทร
+                    <input id="phone" name="phone" required />
+                  </label>
+                  <label>
+                    สถานะ
+                    <select id="status" name="status">
+                      <option>ลูกค้าใหม่</option>
+                      <option>กำลังติดตาม</option>
+                      <option>ลูกค้าประจำ</option>
+                      <option>เสี่ยงหลุด</option>
+                    </select>
+                  </label>
+                  <label>
+                    กลุ่มลูกค้า
+                    <select id="segment" name="segment">
+                      <option>Enterprise</option>
+                      <option>SMB</option>
+                      <option>Retail</option>
+                      <option>VIP</option>
+                    </select>
+                  </label>
+                  <label>
+                    ติดต่อครั้งล่าสุด
+                    <input id="lastContact" name="last_contact_at" type="datetime-local" />
+                  </label>
+                  <label>
+                    นัดติดตามครั้งถัดไป
+                    <input id="nextFollowUp" name="next_follow_up_at" type="datetime-local" />
+                  </label>
+                  <label class="full-span">
+                    หมายเหตุ
+                    <textarea id="notes" name="notes" rows="4"></textarea>
+                  </label>
+                  <button class="primary-button full-span" type="submit">บันทึกข้อมูลลูกค้า</button>
+                </form>
+              </article>
+            </div>
+
+            <div id="customerTabContactHistory" class="customer-tab-panel hidden">
+              <article class="panel-card">
+                <div class="panel-head">
+                  <div>
+                    <h3>Contact History</h3>
+                    <p>Timeline of all interactions</p>
+                  </div>
+                  <button id="logContactBtn" class="primary-button detail-action-button" type="button" onclick="window.crmActions?.toggleInteractionComposer()">+ Log Contact</button>
+                </div>
+                <form id="interactionForm" class="form-grid compact-form hidden">
+                  <label>
+                    ช่องทาง
+                    <select id="interactionChannel">
+                      <option value="โทรศัพท์">Phone / โทรศัพท์</option>
+                      <option value="อีเมล">Email / อีเมล</option>
+                      <option value="LINE">LINE / ไลน์</option>
+                      <option value="วิดีโอคอล">Video Call / วิดีโอคอล</option>
+                      <option value="ประชุม">Meeting / ประชุม</option>
+                      <option value="บันทึก">Note / บันทึก</option>
+                    </select>
+                  </label>
+                  <label>
+                    วันเวลา
+                    <input id="interactionAt" type="datetime-local" />
+                  </label>
+                  <label class="full-span">
+                    หัวข้อ
+                    <input id="interactionSummary" required />
+                  </label>
+                  <label class="full-span">
+                    ผลลัพธ์ / สิ่งที่ต้องทำต่อ
+                    <textarea id="interactionOutcome" rows="3" required></textarea>
+                  </label>
+                  <button class="secondary-button full-span" type="submit">เพิ่มประวัติการติดต่อ</button>
+                </form>
+                <div id="timeline" class="timeline detail-timeline"></div>
+              </article>
+            </div>
+
+            <div id="customerTabReminders" class="customer-tab-panel hidden">
+              <article class="panel-card">
+                <div class="panel-head">
+                  <div>
+                    <h3>Reminders</h3>
+                    <p>Tasks scheduled for this customer</p>
+                  </div>
+                  <button id="addReminderBtn" class="primary-button detail-action-button" type="button" onclick="window.crmActions?.toggleReminderComposer()">+ Add Reminder</button>
+                </div>
+                <form id="taskForm" class="form-grid compact-form hidden">
+                  <label>
+                    ชื่องาน
+                    <input id="taskTitle" required />
+                  </label>
+                  <label>
+                    กำหนดเวลา
+                    <input id="taskDueAt" type="datetime-local" required />
+                  </label>
+                  <label>
+                    ความสำคัญ
+                    <select id="taskPriority">
+                      <option>เร่งด่วน</option>
+                      <option>สูง</option>
+                      <option>กลาง</option>
+                      <option>ต่ำ</option>
+                    </select>
+                  </label>
+                  <button class="secondary-button" type="submit">สร้างการแจ้งเตือน</button>
+                </form>
+                <div id="taskList" class="task-list"></div>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <section id="page-contact-log" class="page-section hidden">
+          <section class="page-intro">
+            <div>
+              <h2>Contact Log</h2>
+              <p>Global feed of all customer interactions.</p>
+            </div>
+            <div class="page-actions">
+              <button class="ghost-button page-refresh-button" data-refresh-scope="all" type="button">Refresh</button>
+              <label class="status-filter-wrap">
+                <select id="contactLogTypeFilter" class="status-filter-select">
+                  <option value="all">All Types / ทุกประเภท</option>
+                  <option value="calls">Phone / โทรศัพท์</option>
+                  <option value="emails">Email / อีเมล</option>
+                  <option value="meetings">Meeting / ประชุม</option>
+                  <option value="notes">Note / บันทึก</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-card contact-log-panel">
+            <div id="contactLogFeed" class="contact-log-feed"></div>
+          </section>
+        </section>
+
+        <section id="page-reminders" class="page-section hidden">
+          <section class="page-intro">
+            <div>
+              <h2>Reminders</h2>
+              <p>Track tasks and follow-ups across all customers.</p>
+            </div>
+            <div class="page-actions">
+              <button class="ghost-button page-refresh-button" data-refresh-scope="all" type="button">Refresh</button>
+            </div>
+          </section>
+
+          <section class="panel-card reminders-workspace">
+            <div class="reminder-page-tabs">
+              <button class="reminder-page-tab" data-reminder-tab="pending" type="button">Pending Tasks</button>
+              <button class="reminder-page-tab" data-reminder-tab="completed" type="button">Completed</button>
+              <button class="reminder-page-tab active" data-reminder-tab="all" type="button">All Reminders</button>
+            </div>
+            <div id="remindersPageList" class="reminders-feed"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyStateTemplate">
+      <div class="empty-state">เลือกลูกค้าเพื่อดูข้อมูลเชิงลึกและเริ่มบันทึกการติดต่อ</div>
+    </template>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/app.js?v=20260819c" type="module"></script>
+  </body>
+</html>
