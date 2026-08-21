@@ -10,7 +10,7 @@ from psycopg.rows import dict_row
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-PUBLIC_DIR = BASE_DIR / "public"
+PUBLIC_DIR = Path(__file__).resolve().parent / "public"
 DATABASE_URL = os.environ.get("DATABASE_URL")
 APP = Flask(__name__, static_folder=None)
 
@@ -765,4 +765,3 @@ def static_files(path: str):
 
 
 app = APP
-
