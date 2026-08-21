@@ -1,12 +1,11 @@
 # Postgres + Vercel Version
 
-เวอร์ชันนี้ใช้ฟีเจอร์และหน้าตาเดียวกับระบบ CRM ที่ปรับปรุงแล้ว แต่เปลี่ยน backend ให้ใช้ Postgres และพร้อม deploy ขึ้น Vercel
+เวอร์ชันนี้ยึดระบบ CRM ที่ปรับปรุงแล้วเป็นฐาน ใช้ Postgres และจัดโครงสร้างให้ deploy ขึ้น Vercel ได้
 
-## สิ่งที่ต้องมี
+## ต้องมี
 
 - Postgres database
-- `DATABASE_URL`
-- Vercel CLI หรือเชื่อมต่อ repo นี้กับ Vercel โดยตรง
+- ค่า `DATABASE_URL`
 
 ## รันในเครื่อง
 
@@ -20,19 +19,22 @@ flask --app api.app run --debug
 
 เปิดที่ `http://127.0.0.1:5000`
 
-## Deploy บน Vercel
+## Deploy บน Vercel แบบที่ใช้จริง
 
-1. ตั้งค่า `DATABASE_URL` ใน Project Settings
-2. Deploy โฟลเดอร์ `postgres-vercel`
+1. ไปที่ Vercel แล้วกด `Add New Project`
+2. เลือก GitHub repo `Kim9468/Replit-based-CRM`
+3. ตอน import project ให้ตั้ง `Root Directory` เป็น `postgres-vercel`
+4. เพิ่ม Environment Variable ชื่อ `DATABASE_URL`
+5. กด Deploy
 
-ระบบจะ:
+หมายเหตุ:
 
-- สร้าง schema อัตโนมัติถ้ายังไม่มีตาราง
-- เติมข้อมูลตั้งต้นจากฐานข้อมูลปัจจุบันของระบบปรับปรุง ถ้าฐานข้อมูลยังว่าง
+- แอปนี้ให้ Flask เสิร์ฟทั้ง API และไฟล์หน้าเว็บจากโฟลเดอร์ `api/`
+- ถ้าฐานข้อมูลยังว่าง ระบบจะสร้างตารางและเติมข้อมูลตั้งต้นให้อัตโนมัติจาก seed ปัจจุบัน
 
-## ไฟล์สำคัญ
+## โฟลเดอร์สำคัญ
 
-- `api/app.py` Flask API สำหรับ Vercel
-- `public/` frontend
-- `database/schema.sql` schema อ้างอิง
-- `database/seed.sql` ข้อมูลตั้งต้นที่เทียบจากฐานข้อมูลปัจจุบัน
+- `api/app.py` จุดหลักของ Flask app บน Vercel
+- `api/index.html` หน้าเว็บหลักที่ Vercel ใช้งานจริง
+- `database/schema.sql` โครงสร้างฐานข้อมูล
+- `database/seed.sql` ข้อมูลตั้งต้นสำหรับเริ่มระบบ
